@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MICKY GAMES</title>
+<style>
+:root{
+  --bg:#0b0f1a;
+  --card:#141a33;
+  --accent:#5f8cff;
+  --text:#ffffff;
+  --muted:#9aa4c7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Segoe UI,Roboto,sans-serif;
+  background:linear-gradient(135deg,#0b0f1a,#0e1430);
+  color:var(--text);
+}
+.screen{display:none;min-height:100vh;padding:40px}
+.screen.active{display:block}
+h1{text-align:center;font-size:48px;margin-bottom:10px}
+.subtitle{text-align:center;color:var(--muted)}
+.games{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:25px;
+  margin-top:40px;
+}
+.game-card{
+  background:var(--card);
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6);
+}
+.game-card:hover{transform:translateY(-8px)}
+.game-img{
+  height:140px;
+  background:linear-gradient(135deg,#5f8cff,#7aa2ff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:46px;
+  border-radius:20px 20px 0 0;
+}
+.game-info{padding:20px}
+.back-btn{
+  background:var(--accent);
+  border:none;
+  color:white;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.game-box{
+  background:var(--card);
+  padding:25px;
+  border-radius:20px;
+  max-width:900px;
+  margin:40px auto;
+  display:grid;
+  grid-template-columns:1fr 2fr; /* Left: leaderboard + input, Right: game area */
+  gap:20px;
+}
+input,button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  margin:6px 0;
+}
+button{background:var(--accent);color:white;font-weight:600}
+.stats{display:flex;gap:10px;margin-top:10px}
+.stat{background:#0e1430;padding:12px;border-radius:10px;flex:1;text-align:center}
+.leaderboard{
+  background:#0e1430;
+  padding:15px;
+  border-radius:15px;
+  margin-bottom:10px;
+}
+.leaderboard h3{text-align:center}
+.leaderboard ul{list-style:none;padding:0;margin:0}
+.leaderboard li{
+  display:flex;
+  justify-content:space-between;
+  padding:8px;
+  background:#141a33;
+  border-radius:8px;
+  margin-bottom:6px;
+}
+/* CLICK BOX CONTAINER */
+#boxContainer{
+  position:relative;
+  background:#0a1a40;
+  width:100%;
+  height:400px;
+  border-radius:20px;
+  overflow:hidden;
+}
+#box{
+  width:80px;
+  height:80px;
+  background:#5f8cff;
+  position:absolute;
+  cursor:pointer;
+  border-radius:12px;
+  display:none;
+  transition: left 0.1s, top 0.1s;
+  user-select:none;
+}
+.popup{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:48px;
+  background:var(--accent);
+  padding:20px 40px;
+  border-radius:20px;
+  display:none;
+  z-index:1000;
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <h1>MICKY GAMES</h1>
+  <p class="subtitle">Speed • Aim • Brain</p>
+  <div class="games">
+    <div class="game-card" onclick="openScreen('spacebar')">
+      <div class="game-img">⌨️</div>
+      <div class="game-info">
+        <h3>Spacebar Speed</h3>
+        <p>15 seconds • Live leaderboard</p>
+      </div>
+    </div>
+    <div class="game-card" onclick="openScreen('clickBox')">
+      <div class="game-img">🎯</div>
+      <div class="game-info">
+        <h3>Click the Box</h3>
+        <p>15 seconds • Live leaderboard</p>
+      </div>
+    </div>
+    <div class="game-card" onclick="openScreen('multiplication')">
+      <div class="game-img">🧠</div>
+      <div class="game-info">
+        <h3>Multiplication Master</h3>
+        <p>30 seconds • Live leaderboard</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPACEBAR GAME -->
+<div class="screen" id="spacebar">
+  <button class="back-btn" onclick="openScreen('home')">← Back</button>
+  <div class="game-box">
+    <div>
+      <h2>Spacebar Speed (15s)</h2>
+      <input id="playerName" placeholder="Your name">
+      <button onclick="startSpacebar()">Start</button>
+      <div class="stats">
+        <div class="stat"><h3 id="time">15</h3><p>Time</p></div>
+        <div class="stat"><h3 id="score">0</h3><p>Score</p></div>
+      </div>
+      <p id="msg">Press spacebar</p>
+    </div>
+    <div class="leaderboard">
+      <h3>🏆 Spacebar Leaderboard</h3>
+      <ul id="spacebarBoard"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- CLICK THE BOX -->
+<div class="screen" id="clickBox">
+  <button class="back-btn" onclick="openScreen('home')">← Back</button>
+  <div class="game-box">
+    <div>
+      <h2>Click the Box (15s)</h2>
+      <input id="clickName" placeholder="Your name">
+      <button onclick="prepareClickBox()">Start</button>
+      <div class="stats">
+        <div class="stat"><h3 id="clickTime">15</h3><p>Time</p></div>
+        <div class="stat"><h3 id="clickScore">0</h3><p>Score</p></div>
+      </div>
+      <p id="clickMsg">Click the box!</p>
+    </div>
+    <div>
+      <div class="leaderboard">
+        <h3>🏆 Click Box Leaderboard</h3>
+        <ul id="clickBoxBoard"></ul>
+      </div>
+      <div id="boxContainer">
+        <div id="box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MULTIPLICATION MASTER -->
+<div class="screen" id="multiplication">
+  <button class="back-btn" onclick="openScreen('home')">← Back</button>
+  <div class="game-box">
+    <div>
+      <h2>Multiplication Master (30s)</h2>
+      <input id="multiName" placeholder="Your name">
+      <button onclick="prepareMultiplication()">Start</button>
+      <div class="stats">
+        <div class="stat"><h3 id="multiTime">30</h3><p>Time</p></div>
+        <div class="stat"><h3 id="multiScore">0</h3><p>Score</p></div>
+      </div>
+      <p id="multiMsg">Solve the questions!</p>
+      <input id="answerInput" placeholder="Answer" disabled>
+      <p id="question"></p>
+    </div>
+    <div class="leaderboard">
+      <h3>🏆 Multiplication Leaderboard</h3>
+      <ul id="multiplicationBoard"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="popup" id="popup">Get Ready!</div>
+
+<script>
+/* ---------- SCREEN CONTROL ---------- */
+function openScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id==="spacebar") document.getElementById("playerName").value="";
+  if(id==="clickBox") document.getElementById("clickName").value="";
+  if(id==="multiplication") document.getElementById("multiName").value="";
+  renderBoard("spacebar"); renderBoard("clickBox"); renderBoard("multiplication");
+}
+
+/* ---------- LEADERBOARD ---------- */
+function loadBoard(game){ return JSON.parse(localStorage.getItem(game+"Board"))||[]; }
+function saveBoard(game,b){ localStorage.setItem(game+"Board",JSON.stringify(b)); }
+function renderBoard(game){
+  const boardEl=document.getElementById(game+"Board");
+  const b=loadBoard(game).sort((a,b)=>b.score-a.score);
+  boardEl.innerHTML="";
+  b.forEach((e,i)=>{ boardEl.innerHTML += `<li><span>${i+1}. ${e.name}</span><span>${e.score}</span></li>`; });
+}
+function updateBoard(game,name,score){
+  const b=loadBoard(game);
+  const idx=b.findIndex(e=>e.name===name);
+  if(idx>-1){ if(score>b[idx].score) b[idx].score=score; }
+  else b.push({name,score});
+  saveBoard(game,b); renderBoard(game);
+}
+
+/* ---------- SPACEBAR ---------- */
+let running=false,time=15,score=0,hold=false,timer;
+const scoreEl=document.getElementById("score");
+const timeEl=document.getElementById("time");
+const msg=document.getElementById("msg");
+document.addEventListener("keydown",e=>{if(e.code==="Space" && running && !hold){e.preventDefault();hold=true;score++;scoreEl.textContent=score;}});
+document.addEventListener("keyup",e=>{if(e.code==="Space") hold=false;});
+function startSpacebar(){
+  const name=document.getElementById("playerName").value.trim();
+  if(!name) return alert("Enter name");
+  showPopup(()=>{score=0; time=15; running=true; scoreEl.textContent=0; timeEl.textContent=15; msg.textContent="GO!";
+    clearInterval(timer);
+    timer=setInterval(()=>{time--; timeEl.textContent=time; if(time<=0){endSpacebar(name);}},1000);
+  });
+}
+function endSpacebar(name){ running=false; clearInterval(timer); updateBoard("spacebar",name,score); msg.textContent="Finished!"; }
+
+/* ---------- CLICK BOX ---------- */
+let clickRunning=false,clickTime=15,clickScore=0,clickTimer;
+const box=document.getElementById("box");
+function prepareClickBox(){
+  const name=document.getElementById("clickName").value.trim();
+  if(!name) return alert("Enter name");
+  showPopup(()=>startClickBox(name));
+}
+function startClickBox(name){
+  clickScore=0; clickTime=15; clickRunning=true;
+  document.getElementById("clickScore").textContent=0;
+  document.getElementById("clickTime").textContent=15;
+  document.getElementById("clickMsg").textContent="GO!";
+  box.style.display="block"; moveBox();
+  clearInterval(clickTimer);
+  clickTimer=setInterval(()=>{clickTime--; document.getElementById("clickTime").textContent=clickTime; if(clickTime<=0){endClickBox(name);}},1000);
+}
+function moveBox(){
+  if(!clickRunning){ box.style.display="none"; return; }
+  const parent=document.getElementById("boxContainer");
+  const maxX=parent.clientWidth-box.offsetWidth;
+  const maxY=parent.clientHeight-box.offsetHeight;
+  box.style.left=Math.random()*maxX+"px";
+  box.style.top=Math.random()*maxY+"px";
+}
+box.addEventListener("click",()=>{if(clickRunning){clickScore++; document.getElementById("clickScore").textContent=clickScore; moveBox();}});
+function endClickBox(name){ clickRunning=false; clearInterval(clickTimer); box.style.display="none"; updateBoard("clickBox",name,clickScore); document.getElementById("clickMsg").textContent="Finished!";}
+
+/* ---------- MULTIPLICATION MASTER ---------- */
+let multiRunning=false,multiTime=30,multiScore=0,multiTimer,currentAnswer;
+const questionEl=document.getElementById("question");
+const answerInput=document.getElementById("answerInput");
+function prepareMultiplication(){
+  const name=document.getElementById("multiName").value.trim();
+  if(!name) return alert("Enter name");
+  showPopup(()=>startMultiplication(name));
+}
+function startMultiplication(name){
+  multiScore=0; multiTime=30; multiRunning=true;
+  document.getElementById("multiScore").textContent=0;
+  document.getElementById("multiTime").textContent=30;
+  document.getElementById("multiMsg").textContent="GO!";
+  answerInput.disabled=false; answerInput.value=""; generateQuestion();
+  clearInterval(multiTimer);
+  multiTimer=setInterval(()=>{multiTime--; document.getElementById("multiTime").textContent=multiTime; if(multiTime<=0){endMultiplication(name);}},1000);
+}
+function generateQuestion(){
+  const a=Math.floor(Math.random()*12)+1;
+  const b=Math.floor(Math.random()*12)+1;
+  currentAnswer=a*b;
+  questionEl.textContent=`${a} × ${b} = ?`;
+  answerInput.value=""; answerInput.focus();
+}
+answerInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && multiRunning){
+    if(parseInt(answerInput.value)===currentAnswer){ multiScore++; document.getElementById("multiScore").textContent=multiScore; }
+    generateQuestion();
+  }
+});
+function endMultiplication(name){ multiRunning=false; clearInterval(multiTimer); answerInput.disabled=true; questionEl.textContent=""; updateBoard("multiplication",name,multiScore); document.getElementById("multiMsg").textContent="Finished!";}
+
+/* ---------- POPUP ---------- */
+const popup=document.getElementById("popup");
+function showPopup(callback){
+  popup.style.display="block"; let count=3;
+  popup.textContent=`Get Ready! ${count}`;
+  const interval=setInterval(()=>{
+    count--; if(count>0){popup.textContent=`Get Ready! ${count}`;}
+    else{ clearInterval(interval); popup.style.display="none"; callback(); }
+  },1000);
+}
+
+/* ---------- INITIAL RENDER ---------- */
+renderBoard("spacebar"); renderBoard("clickBox"); renderBoard("multiplication");
+</script>
+</body>
+</html>
